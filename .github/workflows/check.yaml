@@ -704,7 +704,7 @@ jobs:
           lfs: false
           fetch-depth: 1
 
-      - uses: truvity/ci-actions/tagged-pins@598251d570fd99ba403b99bfa65ae4472ed25e73 # v1.8.0
+      - uses: truvity/ci-actions/tagged-pins@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
 
   # Opt-in, and report-only unless the caller asks for strict: the
   # component contract's checkable rules, one line each, in the job log

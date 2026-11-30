@@ -117,7 +117,7 @@ jobs:
       # reason it takes a list: every action pin in this repository points
       # at truvity/ci-actions, and a guard that knew only the old name
       # would pass over all nineteen of them in silence.
-      - uses: truvity/ci-actions/tagged-pins@598251d570fd99ba403b99bfa65ae4472ed25e73 # v1.8.0
+      - uses: truvity/ci-actions/tagged-pins@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
 
       # The rule this library asks of every public caller, asked of itself
       # first. This repository is public and runs hosted, so the expected
