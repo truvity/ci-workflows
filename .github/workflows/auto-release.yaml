@@ -119,6 +119,14 @@
 # App's `pull_requests: write` (the access-roster grant must name it).
 # `changelog-heading: never` opts out and restores the old behaviour.
 #
+# A DECLARED VERSION (ci-actions v4.1.0). When the changelog's first `## `
+# heading already names a version newer than the newest tag (`## v1.3.0`,
+# written by a person's `chore: release v1.3.0` PR), the job cuts exactly
+# that version on the default branch's tip: no heading PR, no patch over
+# it. That is how a minor or major is released without a hand-pushed tag.
+# The gate releases such a merge at once, outside the weekly batch, as it
+# does a fix. `## Unreleased` on top keeps the patch behaviour above.
+#
 # THE VERSION BUMP. A repository that declares its version in files (a Pkl
 # package, a manifest) cannot be tagged from master as it stands: the
 # tag would name a commit whose files declare the previous version.
@@ -270,7 +278,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check the token inputs
-        uses: truvity/ci-actions/token-inputs@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+        uses: truvity/ci-actions/token-inputs@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         with:
           source: ${{ inputs.token-source }}
           access-roster-issuer: ${{ inputs.access-roster-issuer }}
@@ -315,7 +323,7 @@ jobs:
       - name: Release security and fix pushes
         id: gate
         if: github.event_name == 'push'
-        uses: truvity/ci-actions/auto-release@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+        uses: truvity/ci-actions/auto-release@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         with:
           step: gate
           token: ${{ steps.token.outputs.token }}
@@ -332,14 +340,14 @@ jobs:
 
       # Only when the caller declares a version-bump-command: the bump runs in
       # the caller's devbox. No input, no extra setup.
-      - uses: truvity/ci-actions/setup-devbox@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+      - uses: truvity/ci-actions/setup-devbox@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         if: steps.gate.outputs.skip != 'true' && inputs.version-bump-command != ''
         with:
           github-token: ${{ github.token }}
 
       - name: Cut the next patch tag if master moved
         if: steps.gate.outputs.skip != 'true'
-        uses: truvity/ci-actions/auto-release@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+        uses: truvity/ci-actions/auto-release@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         with:
           step: tag
           token: ${{ steps.token.outputs.token }}
@@ -382,7 +390,7 @@ jobs:
       # the grant is the ceiling, this input only narrows. The
       # installation reaches the organisation; this token reaches one
       # repository.
-      - uses: truvity/ci-actions/token-exchange@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+      - uses: truvity/ci-actions/token-exchange@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         id: token
         with:
           issuer: ${{ inputs.access-roster-issuer }}
@@ -393,7 +401,7 @@ jobs:
       - name: Release security and fix pushes
         id: gate
         if: github.event_name == 'push'
-        uses: truvity/ci-actions/auto-release@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+        uses: truvity/ci-actions/auto-release@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         with:
           step: gate
           token: ${{ steps.token.outputs.github-token }}
@@ -409,14 +417,14 @@ jobs:
 
       # Only when the caller declares a version-bump-command: the bump runs in
       # the caller's devbox. No input, no extra setup.
-      - uses: truvity/ci-actions/setup-devbox@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+      - uses: truvity/ci-actions/setup-devbox@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         if: steps.gate.outputs.skip != 'true' && inputs.version-bump-command != ''
         with:
           github-token: ${{ github.token }}
 
       - name: Cut the next patch tag if master moved
         if: steps.gate.outputs.skip != 'true'
-        uses: truvity/ci-actions/auto-release@576891256d95a4b615dcbbf63cabd71fad9bfa4f # v3.14.2
+        uses: truvity/ci-actions/auto-release@109d5bef0ddbba09b08d78a470bf87cb90d71baf # v4.1.0
         with:
           step: tag
           token: ${{ steps.token.outputs.github-token }}
