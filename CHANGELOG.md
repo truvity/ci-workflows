@@ -5,6 +5,10 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.1.1
+
+- **`tagged-pins` on ci-actions v4.1.0** (was v1.8.0), in `check`'s `pins` job and in `self-check`. v1.8.0 fetched its binary straight from github.com, with no retry and without the runner's GitHub-release mirror (`CI_RUNNER_GITHUB_RELEASES`, ci-actions v3.13.0 and later). On kernel's fg runners that download failed now and then (`curl: (22) ... error: 618`), and v1.8.0 then reported it as "names no release archive", although the pin is a release. The only `tagged-pins` change since v1.8.0: v1.16.0 no longer lists truvity/ci-cache by default. **Upgrade:** none.
+
 ## v7.1.0
 
 - **ci-actions v4.1.0 everywhere** (was v3.14.2; `tagged-pins` stays at v1.8.0). Between the two, v4.0.0 removed `openbao-secrets`, which no workflow here calls, and v3.15.0 added `ssm-secrets`; nothing else a workflow here uses changes, except:
