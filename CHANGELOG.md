@@ -5,7 +5,7 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
-## Unreleased
+## v7.1.0
 
 - **ci-actions v4.1.0 everywhere** (was v3.14.2; `tagged-pins` stays at v1.8.0). Between the two, v4.0.0 removed `openbao-secrets`, which no workflow here calls, and v3.15.0 added `ssm-secrets`; nothing else a workflow here uses changes, except:
 - **`auto-release` cuts the version a person declares.** When the CHANGELOG's first `## ` heading names a version newer than the newest tag, `tag` cuts exactly that version with no heading PR; before, it cut `latest + 1 patch` and opened a heading PR for it above the declared heading, so a minor or major had to be tagged by hand. A merge titled `chore: release vX.Y.Z` is released at once by the gate, outside Monday's batch. `## Unreleased` on top, an older first heading, a pre-release and `changelog-heading: never` keep the old behaviour. **Upgrade:** none; to release a minor, merge a `chore: release vX.Y.0` PR that renames `## Unreleased` to `## vX.Y.0`.
