@@ -5,6 +5,10 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.2.1
+
+- **ci-actions v4.2.1 everywhere** (was v4.2.0), `tagged-pins` included. It fixes a deadlock in the `auto-release` check wait: the first run waited for the queued second run of its own workflow, which a heading pull request's merge starts on the same concurrency group, and gave up at the deadline with no tag (observability `v0.118.1`, 2026-12-01). The wait now leaves out every run of its own workflow on the commit. It also drops the "remote ref does not exist" error after a heading pull request's branch was already deleted by its merge. **Upgrade:** none.
+
 ## v7.2.0
 
 - **`auto-release` waits for green checks before it tags** (ci-actions v4.2.0). The `tag` step reads every check run and commit status on the commit it is about to tag, leaves out its own run, and polls up to `changelog-wait-minutes` until all have finished. A failed, cancelled, timed-out or `action_required` check, a failed commit status, or checks still running at the deadline: no tag, the step fails and names them, and a later run releases once the commit is green. `skipped` and `neutral` pass. New input `wait-for-checks` (default `"true"`; `"false"` tags at once). With `token-source: access-roster` the token exchange now also asks for `actions: read`, `checks: read` and `statuses: read` (unless `wait-for-checks: "false"`); a token that cannot read checks only warns and tags at once, as before. **Upgrade:** the issuer's grant for the caller's `auto-release` job must name the three reads, or the exchange is refused (a request beyond the grant is refused, not narrowed). truvity's tagger set does since the 2026-12-01 identity deploy. A caller whose App holds none of the three, the FinTech estate's `finttech-ci-automation`, passes `wait-for-checks: "false"`.
