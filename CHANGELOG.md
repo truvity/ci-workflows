@@ -5,6 +5,10 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.2.2
+
+- **The golangci-lint cache stays warm: its key carries the UTC day, and only a push to the default branch saves it.** The key was `devbox.lock` + `go.sum`, saved once when that exact key first appeared, so it went stale: kernel's lint job restored an "exact match" of 135 MB in 26 s and then ran `golangci-lint` for 166 s, redoing the analysis of every package changed since the last `go.sum` bump (2026-12-01, found by d2d). Now the key is `golangci-<os>-<devbox.lock>-<go.sum>-<yyyymmdd>`, restored from the newest cache under the same `go.sum` and then under the same toolchain; the save runs only on a push to the default branch when today's key is missing, so a repository writes at most one cache a day and a pull request never writes one (the per-commit key of v3.26.3 wrote on every run). Expected: a pull request restores master's analysis from at most a day ago and redoes only its own changes. **Upgrade:** none; the first push to the default branch after the bump writes the first dated cache, and until then the old day-less keys still match the second restore prefix.
+
 ## v7.2.1
 
 - **ci-actions v4.2.1 everywhere** (was v4.2.0), `tagged-pins` included. It fixes a deadlock in the `auto-release` check wait: the first run waited for the queued second run of its own workflow, which a heading pull request's merge starts on the same concurrency group, and gave up at the deadline with no tag (observability `v0.118.1`, 2026-12-01). The wait now leaves out every run of its own workflow on the commit. It also drops the "remote ref does not exist" error after a heading pull request's branch was already deleted by its merge. **Upgrade:** none.
