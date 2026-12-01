@@ -5,6 +5,10 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.2.4
+
+- **ci-actions v4.2.3 everywhere** (was v4.2.2), `tagged-pins` included. `setup-devbox` now calls the current `setup-cache`: it pinned v3.6.0, so v4.2.2's nested-module Go detection never ran for a job that goes through `setup-devbox`, and truvity/nexus's own run on v7.2.3 still read `languages [nix] (detected)` (found by d2d, 2026-12-01). With v7.2.4 a repository of several Go modules and no root `go.mod` gets the go-cache-plugin and the Go build cache. **Upgrade:** none.
+
 ## v7.2.3
 
 - **The golangci-lint cache is saved by the first run of the day, whatever its event.** v7.2.2 saved only on a push to the default branch, which never happens in a repository whose master runs do not run lint (kernel: since its CI speed-up a master push runs only the guard and `check`), so no dated cache was ever written and pull requests kept restoring the old day-less one. The save now runs when today's key is missing, from the first run of the day that reaches the lint recipe: at most one write a day per repository, plus the odd parallel first-of-day run. The key and the restore prefixes are v7.2.2's. **Upgrade:** none.
