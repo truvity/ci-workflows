@@ -649,7 +649,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: truvity/ci-actions/public-runners@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/public-runners@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           runners: >-
             ${{ inputs.runner }} ${{ inputs.small-runner }} ${{ inputs.medium-runner }}
@@ -704,7 +704,7 @@ jobs:
           lfs: false
           fetch-depth: 1
 
-      - uses: truvity/ci-actions/tagged-pins@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/tagged-pins@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
 
   # Opt-in, and report-only unless the caller asks for strict: the
   # component contract's checkable rules, one line each, in the job log
@@ -726,7 +726,7 @@ jobs:
           lfs: false
           fetch-depth: 0
 
-      - uses: truvity/ci-actions/policy-conformance@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/policy-conformance@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           strict: ${{ inputs.policy-conformance-strict && 'true' || 'false' }}
 
@@ -766,7 +766,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
-      - uses: truvity/ci-actions/company-boundary@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/company-boundary@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           kind: ${{ inputs.company-kind }}
           forbidden-import-prefixes: ${{ inputs.forbidden-import-prefixes || vars.COMPANY_FORBIDDEN_IMPORT_PREFIXES }}
@@ -830,7 +830,7 @@ jobs:
       # committed in this repository neither stands in for it nor changes
       # the answer. A reference that is a tag, or whose bytes do not match
       # its digest, is refused here.
-      - uses: truvity/ci-actions/tenant-inputs@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/tenant-inputs@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         id: tenant
         if: inputs.tenant-inputs != ''
         with:
@@ -897,7 +897,7 @@ jobs:
       # A credential that can read charts and nothing else, from this job's
       # own identity. A failed login fails the job: it never reads as
       # "no private charts". The caller grants `id-token: write`.
-      - uses: truvity/ci-actions/chart-auth@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/chart-auth@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: inputs.chart-profile != ''
         with:
           registry: ${{ inputs.chart-registry || vars.CHART_REGISTRY }}
@@ -905,7 +905,7 @@ jobs:
           audience: ${{ inputs.chart-profile }}
           export-env: "true"
 
-      - uses: truvity/ci-actions/setup-devbox@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/setup-devbox@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: inputs.chart-gate
         with:
           devbox-config: ${{ inputs.devbox-config }}
@@ -918,7 +918,7 @@ jobs:
       # The recipe body is the company's: it reads TENANT_INPUTS_DIR and
       # nothing else about the platform. It runs only the chart gate; the
       # tenant bundle is judged by the platform's own validator, above.
-      - uses: truvity/ci-actions/recipe@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/recipe@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: inputs.chart-gate
         env:
           TENANT_INPUTS_DIR: ${{ steps.tenant.outputs.path }}
@@ -1047,10 +1047,10 @@ jobs:
           lfs: ${{ inputs.lfs }}
           fetch-depth: ${{ inputs.fetch-depth }}
 
-      - uses: truvity/ci-actions/stable-mtimes@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/stable-mtimes@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: inputs.stable-mtimes
 
-      - uses: truvity/ci-actions/setup-devbox@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/setup-devbox@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           devbox-config: ${{ inputs.devbox-config }}
           proto: ${{ inputs.proto }}
@@ -1154,11 +1154,12 @@ jobs:
       # stale (kernel, 2026-12-01: an "exact match" restore of 135 MB, then
       # 166 s of lint, because the analysis of every package changed since the
       # last go.sum bump was redone on every run). Now the key carries the day,
-      # and only a PUSH TO THE DEFAULT BRANCH saves (below): at most one cache a
-      # day per repository, from master, which every pull request restores (the
-      # newest cache under the restore prefix) and refines for its own changed
-      # packages; golangci-lint invalidates per package. A pull request never
-      # saves.
+      # and the first run of a day saves (below): at most one cache a day per
+      # repository, which every later run restores (the newest cache under the
+      # restore prefix) and refines for its own changed packages;
+      # golangci-lint invalidates per package. v7.2.2 saved on a push to the
+      # default branch only, which never fired where lint runs on pull
+      # requests alone (kernel).
       #
       # s3-cache/restore reads the CI cache bucket on a self-hosted runner
       # when the caller passes go-cache-bucket (traffic stays inside the
@@ -1169,7 +1170,7 @@ jobs:
         if: matrix.recipe == inputs.lint-recipe
         run: echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
 
-      - uses: truvity/ci-actions/s3-cache/restore@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/s3-cache/restore@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         id: golangci-cache
         if: matrix.recipe == inputs.lint-recipe
         with:
@@ -1191,7 +1192,7 @@ jobs:
       # empty), so a change of a dependency starts a new cache and the newest
       # earlier one of the same recipe warms it. Nothing runs without
       # `cache-paths`.
-      - uses: truvity/ci-actions/s3-cache/restore@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/s3-cache/restore@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         id: caller-cache
         if: inputs.cache-paths != ''
         with:
@@ -1272,7 +1273,7 @@ jobs:
       # to a fresh directory and exported as CI_BUILDKIT_TLS_DIR, which the
       # next step reads. With CI_BUILDKIT_TLS_DIR already set, or none of
       # them, it changes nothing; a half-set certificate fails here.
-      - uses: truvity/ci-actions/setup-buildkit-tls@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/setup-buildkit-tls@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: contains(fromJSON(inputs.remote-builder-recipes), matrix.recipe)
 
       # The CI plane's BuildKit builders as one remote-driver buildx builder
@@ -1411,7 +1412,7 @@ jobs:
             esac
           done
 
-      - uses: truvity/ci-actions/recipe@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/recipe@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           recipe: ${{ matrix.recipe }}
           command: ${{ inputs.command }}
@@ -1496,10 +1497,13 @@ jobs:
       # if: always() — otherwise a failing lint kills the job before the
       # post step and the cache is never written, which is exactly when
       # someone is iterating and most wants it warm. cache-hit is true only
-      # on an exact key, so the save runs when today's key is missing, and
-      # only on a push to the default branch: a pull request never saves.
-      - uses: truvity/ci-actions/s3-cache/save@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
-        if: always() && matrix.recipe == inputs.lint-recipe && steps.golangci-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+      # on an exact key, so the save runs when today's key is missing: the
+      # first run of the day that gets as far as lint saves it, whatever its
+      # event (a repository that runs lint on pull requests only, as kernel
+      # does, would never save on a push). At most one write a day per
+      # repository, plus the odd parallel first-of-day run.
+      - uses: truvity/ci-actions/s3-cache/save@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
+        if: always() && matrix.recipe == inputs.lint-recipe && steps.golangci-cache.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/golangci-lint
           key: ${{ steps.golangci-cache.outputs.cache-primary-key }}
@@ -1510,7 +1514,7 @@ jobs:
 
       # Saved also when the recipe failed, and only when the exact key was
       # missing (a restore-keys match is a miss here).
-      - uses: truvity/ci-actions/s3-cache/save@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/s3-cache/save@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: always() && inputs.cache-paths != '' && steps.caller-cache.outputs.cache-hit != 'true'
         with:
           path: ${{ inputs.cache-paths }}

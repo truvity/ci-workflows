@@ -371,7 +371,7 @@ jobs:
     outputs:
       tier: ${{ steps.resolve.outputs.tier }}
     steps:
-      - uses: truvity/ci-actions/public-runners@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/public-runners@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           runners: ${{ inputs.runner }}
           visibility: ${{ github.event.repository.visibility }}
@@ -478,7 +478,7 @@ jobs:
           # goreleaser derives the snapshot version from history.
           fetch-depth: 0
 
-      - uses: truvity/ci-actions/setup-devbox@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/setup-devbox@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           proto: ${{ inputs.proto }}
@@ -507,7 +507,7 @@ jobs:
       # Install, which DOES need the whole box.
       - name: "cluster (mode: kind, background)"
         if: needs.tier.outputs.tier == 'kind'
-        uses: truvity/ci-actions/cluster@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+        uses: truvity/ci-actions/cluster@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           mode: kind
           background: "true"
@@ -525,7 +525,7 @@ jobs:
       - name: Cache the yarn fetch cache
         id: yarn-cache
         if: inputs.node-cache && hashFiles('yarn.lock') != ''
-        uses: truvity/ci-actions/s3-cache/restore@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+        uses: truvity/ci-actions/s3-cache/restore@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           path: .yarn/cache
           key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
@@ -641,7 +641,7 @@ jobs:
       # to a fresh directory and exported as CI_BUILDKIT_TLS_DIR, which the
       # next step reads. With CI_BUILDKIT_TLS_DIR already set, or none of
       # them, it changes nothing; a half-set certificate fails here.
-      - uses: truvity/ci-actions/setup-buildkit-tls@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/setup-buildkit-tls@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         if: env.LANE_IMAGES == 'true' && needs.tier.outputs.tier != 'kind'
 
       # The CI plane's BuildKit builders as one remote-driver buildx builder
@@ -869,7 +869,7 @@ jobs:
       # installs land on real Services), not just the registry.
       - name: "cluster (mode: wait)"
         if: needs.tier.outputs.tier == 'kind'
-        uses: truvity/ci-actions/cluster@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+        uses: truvity/ci-actions/cluster@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           mode: wait
 
@@ -925,7 +925,7 @@ jobs:
 
       - name: Save the yarn fetch cache
         if: success() && inputs.node-cache && hashFiles('yarn.lock') != '' && steps.yarn-cache.outputs.cache-hit != 'true'
-        uses: truvity/ci-actions/s3-cache/save@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+        uses: truvity/ci-actions/s3-cache/save@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           path: .yarn/cache
           key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
