@@ -241,11 +241,11 @@ jobs:
       # `require-green-checks` action's.
       - name: Require green checks on the tagged commit
         if: inputs.require-green-checks
-        uses: truvity/ci-actions/require-green-checks@05e7090468307167ec79951a5c662f3ff76d8701 # v4.2.0
+        uses: truvity/ci-actions/require-green-checks@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
         with:
           token: ${{ github.token }}
 
-      - uses: truvity/ci-actions/setup-devbox@05e7090468307167ec79951a5c662f3ff76d8701 # v4.2.0
+      - uses: truvity/ci-actions/setup-devbox@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           proto: ${{ inputs.proto }}
@@ -332,7 +332,7 @@ jobs:
       # to a fresh directory and exported as CI_BUILDKIT_TLS_DIR, which the
       # next step reads. With CI_BUILDKIT_TLS_DIR already set, or none of
       # them, it changes nothing; a half-set certificate fails here.
-      - uses: truvity/ci-actions/setup-buildkit-tls@05e7090468307167ec79951a5c662f3ff76d8701 # v4.2.0
+      - uses: truvity/ci-actions/setup-buildkit-tls@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
         if: inputs.remote-builders != ''
 
       # The CI plane's BuildKit builders as one remote-driver buildx builder
