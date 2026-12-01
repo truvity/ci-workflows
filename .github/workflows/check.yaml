@@ -1146,27 +1146,39 @@ jobs:
       # objects reference the old nix store path, and that fails at exec
       # time rather than missing cleanly.
       #
-      # Keyed on devbox.lock + go.sum, NOT on the commit, and saved only
-      # when that exact key is missing (below). From v3.26.3 the key carried
-      # the commit and every run saved a new ~25 MB to ~1.9 GB cache: the
-      # biggest writer of Actions cache in the estate, and on a self-hosted
-      # runner every byte of it crossed the NAT. Now the first run after a
-      # dependency or toolchain bump saves one cache; later runs restore it.
-      # The price is that the analysis of packages changed since that bump is
-      # redone on every run until the next bump; golangci-lint invalidates
-      # per package, so that is the changed packages only.
+      # Keyed on devbox.lock + go.sum + the UTC DAY, NOT on the commit. From
+      # v3.26.3 the key carried the commit and every run saved a new ~25 MB to
+      # ~1.9 GB cache: the biggest writer of Actions cache in the estate, and
+      # on a self-hosted runner every byte of it crossed the NAT. v4.1.0 kept only
+      # devbox.lock + go.sum and saved when that exact key was missing; it went
+      # stale (kernel, 2026-12-01: an "exact match" restore of 135 MB, then
+      # 166 s of lint, because the analysis of every package changed since the
+      # last go.sum bump was redone on every run). Now the key carries the day,
+      # and only a PUSH TO THE DEFAULT BRANCH saves (below): at most one cache a
+      # day per repository, from master, which every pull request restores (the
+      # newest cache under the restore prefix) and refines for its own changed
+      # packages; golangci-lint invalidates per package. A pull request never
+      # saves.
       #
       # s3-cache/restore reads the CI cache bucket on a self-hosted runner
       # when the caller passes go-cache-bucket (traffic stays inside the
       # region, none of it through the NAT) and GitHub's cache everywhere
       # else.
+      - name: Day of the golangci-lint cache
+        id: golangci-day
+        if: matrix.recipe == inputs.lint-recipe
+        run: echo "day=$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
+
       - uses: truvity/ci-actions/s3-cache/restore@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
         id: golangci-cache
         if: matrix.recipe == inputs.lint-recipe
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-${{ runner.os }}-${{ hashFiles('devbox.lock') }}-${{ hashFiles('go.sum') }}
+          key: golangci-${{ runner.os }}-${{ hashFiles('devbox.lock') }}-${{ hashFiles('go.sum') }}-${{ steps.golangci-day.outputs.day }}
+          # Newest first: today's or a recent day's cache for this go.sum, then
+          # any cache for this toolchain (the older day-less keys match here).
           restore-keys: |
+            golangci-${{ runner.os }}-${{ hashFiles('devbox.lock') }}-${{ hashFiles('go.sum') }}-
             golangci-${{ runner.os }}-${{ hashFiles('devbox.lock') }}-
           bucket: ${{ inputs.go-cache-bucket }}
           region: ${{ inputs.go-cache-region }}
@@ -1484,10 +1496,10 @@ jobs:
       # if: always() — otherwise a failing lint kills the job before the
       # post step and the cache is never written, which is exactly when
       # someone is iterating and most wants it warm. cache-hit is true only
-      # on an exact key, so the save runs when the devbox.lock + go.sum key
-      # is missing and not otherwise (a restore-keys match is a miss here).
+      # on an exact key, so the save runs when today's key is missing, and
+      # only on a push to the default branch: a pull request never saves.
       - uses: truvity/ci-actions/s3-cache/save@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
-        if: always() && matrix.recipe == inputs.lint-recipe && steps.golangci-cache.outputs.cache-hit != 'true'
+        if: always() && matrix.recipe == inputs.lint-recipe && steps.golangci-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
         with:
           path: ~/.cache/golangci-lint
           key: ${{ steps.golangci-cache.outputs.cache-primary-key }}
