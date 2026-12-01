@@ -270,7 +270,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: truvity/ci-actions/public-runners@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/public-runners@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           runners: ${{ inputs.runner }}
           visibility: ${{ github.event.repository.visibility }}
@@ -289,7 +289,7 @@ jobs:
           # clone gives it nothing to derive from.
           fetch-depth: 0
 
-      - uses: truvity/ci-actions/setup-devbox@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+      - uses: truvity/ci-actions/setup-devbox@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -371,7 +371,7 @@ jobs:
       # registry login step.
       - name: Package and push charts
         if: inputs.charts != '[]'
-        uses: truvity/ci-actions/publish-charts@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+        uses: truvity/ci-actions/publish-charts@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           charts: ${{ inputs.charts }}
           chart-root: ${{ inputs.chart-root }}
@@ -427,7 +427,7 @@ jobs:
       # the runner's own.
       - name: Publish Nix flakes
         if: inputs.nix-flakes != '[]'
-        uses: truvity/ci-actions/publish-nix-flakes@5abfad253eb87280d04f24aa0d678fbdcf93d06e # v4.2.1
+        uses: truvity/ci-actions/publish-nix-flakes@5715987ca57b0a76e4d63b1c255df9fd71c70f0a # v4.2.2
         with:
           flakes: ${{ inputs.nix-flakes }}
           flake-dir: ${{ runner.temp }}/nix-flakes
