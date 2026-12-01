@@ -5,6 +5,11 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.2.0
+
+- **`auto-release` waits for green checks before it tags** (ci-actions v4.2.0). The `tag` step reads every check run and commit status on the commit it is about to tag, leaves out its own run, and polls up to `changelog-wait-minutes` until all have finished. A failed, cancelled, timed-out or `action_required` check, a failed commit status, or checks still running at the deadline: no tag, the step fails and names them, and a later run releases once the commit is green. `skipped` and `neutral` pass. New input `wait-for-checks` (default `"true"`; `"false"` tags at once). With `token-source: access-roster` the token exchange now also asks for `actions: read`, `checks: read` and `statuses: read` (unless `wait-for-checks: "false"`); a token that cannot read checks only warns and tags at once, as before. **Upgrade:** the issuer's grant for the caller's `auto-release` job must name the three reads, or the exchange is refused (a request beyond the grant is refused, not narrowed). truvity's tagger set does since the 2026-12-01 identity deploy. A caller whose App holds none of the three, the FinTech estate's `finttech-ci-automation`, passes `wait-for-checks: "false"`.
+- **ci-actions v4.2.0 everywhere** (was v4.1.0), `tagged-pins` included. Nothing else a workflow here uses changes.
+
 ## v7.1.1
 
 - **`tagged-pins` on ci-actions v4.1.0** (was v1.8.0), in `check`'s `pins` job and in `self-check`. v1.8.0 fetched its binary straight from github.com, with no retry and without the runner's GitHub-release mirror (`CI_RUNNER_GITHUB_RELEASES`, ci-actions v3.13.0 and later). On kernel's fg runners that download failed now and then (`curl: (22) ... error: 618`), and v1.8.0 then reported it as "names no release archive", although the pin is a release. The only `tagged-pins` change since v1.8.0: v1.16.0 no longer lists truvity/ci-cache by default. **Upgrade:** none.
