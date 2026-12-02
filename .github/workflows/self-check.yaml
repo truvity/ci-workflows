@@ -117,13 +117,13 @@ jobs:
       # reason it takes a list: every action pin in this repository points
       # at truvity/ci-actions, and a guard that knew only the old name
       # would pass over all nineteen of them in silence.
-      - uses: truvity/ci-actions/tagged-pins@2b831351a0263b64efbd35f6c6b64121b9817e15 # v4.2.3
+      - uses: truvity/ci-actions/tagged-pins@bc91660af4894ab7a5d7ee226e6f88759211f98d # v4.2.4
 
       # The rule this library asks of every public caller, asked of itself
       # first. This repository is public and runs hosted, so the expected
       # answer is "ok" -- which is the point. A guard nobody runs is a
       # guard nobody knows is broken.
-      - uses: truvity/ci-actions/public-runners@2b831351a0263b64efbd35f6c6b64121b9817e15 # v4.2.3
+      - uses: truvity/ci-actions/public-runners@bc91660af4894ab7a5d7ee226e6f88759211f98d # v4.2.4
         with:
           runners: ubuntu-latest
           visibility: ${{ github.event.repository.visibility }}
@@ -133,7 +133,7 @@ jobs:
       # `policy-conformance-strict` in check.yaml; this repository has no
       # ci.yaml caller, so it runs the action directly. No charts, no Go
       # module: several rules skip, the rest are judged.
-      - uses: truvity/ci-actions/policy-conformance@2b831351a0263b64efbd35f6c6b64121b9817e15 # v4.2.3
+      - uses: truvity/ci-actions/policy-conformance@bc91660af4894ab7a5d7ee226e6f88759211f98d # v4.2.4
         with:
           strict: "true"
 

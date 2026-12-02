@@ -5,6 +5,11 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.2.5
+
+- **A merged heading pull request releases on its own merge** (ci-actions v4.2.4, everywhere). The `auto-release` gate released at once only for a merged `chore: release vX.Y.Z`, a `fix:` or a `security` PR, so when a person merged the bot's heading PR after the run that opened it had given up (its `changelog-wait-minutes` ran out, as in a repository that needs an approval), the push run skipped the tag until Monday or a dispatch (truvity/secrets `v0.57.3`, 2026-12-01). The gate now also releases on a merged `docs(changelog): heading for the vX.Y.Z release` (full version; a Renovate-authored PR with that title still batches). **Upgrade:** none; a caller takes it by moving its pin to this release. The `auto-release.yaml` header documents it.
+- **ci-actions v4.2.4 everywhere** (was v4.2.3), `tagged-pins` included.
+
 ## v7.2.4
 
 - **ci-actions v4.2.3 everywhere** (was v4.2.2), `tagged-pins` included. `setup-devbox` now calls the current `setup-cache`: it pinned v3.6.0, so v4.2.2's nested-module Go detection never ran for a job that goes through `setup-devbox`, and truvity/nexus's own run on v7.2.3 still read `languages [nix] (detected)` (found by d2d, 2026-12-01). With v7.2.4 a repository of several Go modules and no root `go.mod` gets the go-cache-plugin and the Go build cache. **Upgrade:** none.
