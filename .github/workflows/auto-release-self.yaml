@@ -1,5 +1,5 @@
 # ci-workflows' own releases, cut by the release bot: the caller of the shared
-# auto-release.yaml of THIS repository, at the commit being released.
+# auto-release.yaml of THIS repository, pinned by commit like every other caller.
 #
 # Until now every ci-workflows tag was signed and pushed by hand. Every
 # repository of the estate pins this one, so a tag here is the widest release
@@ -16,9 +16,14 @@
 #
 # NO APP KEY HERE. The job exchanges its own GitHub identity token at the
 # access-roster issuer; kernel's grant truvity:repo-ci-workflows:auto-release
-# (caller: this file, reusable: auto-release.yaml) is the ceiling. The shared
-# workflow is called LOCALLY (`./`), so the token's job_workflow_ref is the
-# shared workflow's own path in this repository, which is what the grant names.
+# (caller: this file, reusable: auto-release.yaml) is the ceiling.
+#
+# WHY A SHA PIN AND NOT A LOCAL CALL (`uses: ./`): the grant's job_workflow_ref
+# matcher is `.../auto-release.yaml@*`, and the issuer's globs do not let `*`
+# cross a `/`. A local call reports the ref `@refs/heads/master`, which the
+# matcher refuses ("this proof holds []", the first bot run, 2026-12-03); a
+# commit sha has no slash. So the release workflow is the one of the previous
+# release, as for every other repository; Renovate keeps the pin current.
 name: Auto Release (ci-workflows)
 
 on:
@@ -35,7 +40,7 @@ permissions:
 jobs:
   tag:
     if: vars.AUTO_RELEASE == 'true' && vars.ACCESS_ROSTER_ISSUER != ''
-    uses: ./.github/workflows/auto-release.yaml
+    uses: truvity/ci-workflows/.github/workflows/auto-release.yaml@402db6d985a3eb036d03e28ca669f70cbf2af259 # v7.3.0
     with:
       token-source: access-roster
       access-roster-issuer: ${{ vars.ACCESS_ROSTER_ISSUER }}
