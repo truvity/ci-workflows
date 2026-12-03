@@ -5,6 +5,11 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.3.0
+
+- **A job warns when a `go.mod` asks for a newer Go than the devbox environment provides** (ci-actions v4.3.0, in `setup-devbox`, so every job that sets up devbox: `check`, `integration`, the release workflows, the fleet workflows). It lists the `go.mod` files at the root and up to two directories down, takes each one's `toolchain` line or else its `go` directive, compares with `devbox run -- go env GOVERSION`, and warns once naming the modules and the version to pin; with the default `GOTOOLCHAIN=auto` the go command otherwise downloads that toolchain in every job and rebuilds the standard library with it (truvity/nexus: `org/go.mod` says go1.27.4 while `ci/devbox.json` pins go1.27.1; found by d2d, 2026-12-01). It only warns and never fails a job. **Upgrade:** none; a caller silences it by pinning the newer Go in its devbox.json or lowering the go.mod directive.
+- **ci-actions v4.3.0 everywhere** (was v4.2.4), `tagged-pins` included.
+
 ## v7.2.5
 
 - **A merged heading pull request releases on its own merge** (ci-actions v4.2.4, everywhere). The `auto-release` gate released at once only for a merged `chore: release vX.Y.Z`, a `fix:` or a `security` PR, so when a person merged the bot's heading PR after the run that opened it had given up (its `changelog-wait-minutes` ran out, as in a repository that needs an approval), the push run skipped the tag until Monday or a dispatch (truvity/secrets `v0.57.3`, 2026-12-01). The gate now also releases on a merged `docs(changelog): heading for the vX.Y.Z release` (full version; a Renovate-authored PR with that title still batches). **Upgrade:** none; a caller takes it by moving its pin to this release. The `auto-release.yaml` header documents it.
