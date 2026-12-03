@@ -7,7 +7,7 @@ those tags have no GitHub release; v3.14.0 on do.
 
 ## v7.3.1
 
-- **This repository's own releases are cut by the release bot.** A new caller, `.github/workflows/auto-release-self.yaml`, calls this repository's own `auto-release.yaml` (locally, so the token's `job_workflow_ref` is that file) and exchanges its identity token at the access-roster issuer, under kernel's grant `truvity:repo-ci-workflows:auto-release`. Until now every tag here was signed and pushed by hand. Nothing changes for a caller: no input, default or pin moves, and a tag is still `vX.Y.Z` on the commit of the merged `chore: release vX.Y.Z` pull request. Hand tags stop once github's nexus moves this repository to the bot-only tag ruleset.
+- **This repository's own releases are cut by the release bot.** A new caller, `.github/workflows/auto-release-self.yaml`, calls this repository's own `auto-release.yaml`, pinned by commit like every other caller (a local call reports a ref with slashes, which the issuer's matcher does not accept), and exchanges its identity token at the access-roster issuer, under kernel's grant `truvity:repo-ci-workflows:auto-release`. Until now every tag here was signed and pushed by hand. Nothing changes for a caller: no input, default or pin moves, and a tag is still `vX.Y.Z` on the commit of the merged `chore: release vX.Y.Z` pull request. Hand tags stop once github's nexus moves this repository to the bot-only tag ruleset.
 
 ## v7.3.0
 
