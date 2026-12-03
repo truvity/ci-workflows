@@ -5,6 +5,10 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.3.1
+
+- **This repository's own releases are cut by the release bot.** A new caller, `.github/workflows/auto-release-self.yaml`, calls this repository's own `auto-release.yaml` (locally, so the token's `job_workflow_ref` is that file) and exchanges its identity token at the access-roster issuer, under kernel's grant `truvity:repo-ci-workflows:auto-release`. Until now every tag here was signed and pushed by hand. Nothing changes for a caller: no input, default or pin moves, and a tag is still `vX.Y.Z` on the commit of the merged `chore: release vX.Y.Z` pull request. Hand tags stop once github's nexus moves this repository to the bot-only tag ruleset.
+
 ## v7.3.0
 
 - **A job warns when a `go.mod` asks for a newer Go than the devbox environment provides** (ci-actions v4.3.0, in `setup-devbox`, so every job that sets up devbox: `check`, `integration`, the release workflows, the fleet workflows). It lists the `go.mod` files at the root and up to two directories down, takes each one's `toolchain` line or else its `go` directive, compares with `devbox run -- go env GOVERSION`, and warns once naming the modules and the version to pin; with the default `GOTOOLCHAIN=auto` the go command otherwise downloads that toolchain in every job and rebuilds the standard library with it (truvity/nexus: `org/go.mod` says go1.27.4 while `ci/devbox.json` pins go1.27.1; found by d2d, 2026-12-01). It only warns and never fails a job. **Upgrade:** none; a caller silences it by pinning the newer Go in its devbox.json or lowering the go.mod directive.
