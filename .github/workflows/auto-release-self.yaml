@@ -1,0 +1,43 @@
+# ci-workflows' own releases, cut by the release bot: the caller of the shared
+# auto-release.yaml of THIS repository, at the commit being released.
+#
+# Until now every ci-workflows tag was signed and pushed by hand. Every
+# repository of the estate pins this one, so a tag here is the widest release
+# there is; it is cut the same way as everybody else's: a merged
+# `chore: release vX.Y.Z` pull request (the CHANGELOG heading is the declared
+# version), a merged heading pull request, a `fix:`, or the security label
+# releases at once, and everything else waits for the Monday batch.
+#
+# DOUBLY GUARDED, off by default, as every caller: the issuer must be configured
+# for the organisation AND vars.AUTO_RELEASE must be "true" for this repository
+# (github's nexus, vars.AUTO_RELEASE.repos). The tag is pushed by the catalogue
+# App truvity-ci-automation, so the v* tag ruleset of this repository must carry
+# it as the only bypass (`release-tags-bot`) before hand tags stop.
+#
+# NO APP KEY HERE. The job exchanges its own GitHub identity token at the
+# access-roster issuer; kernel's grant truvity:repo-ci-workflows:auto-release
+# (caller: this file, reusable: auto-release.yaml) is the ceiling. The shared
+# workflow is called LOCALLY (`./`), so the token's job_workflow_ref is the
+# shared workflow's own path in this repository, which is what the grant names.
+name: Auto Release (ci-workflows)
+
+on:
+  schedule:
+    - cron: "29 6 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+  id-token: write # the token exchange, in the shared workflow's job
+
+jobs:
+  tag:
+    if: vars.AUTO_RELEASE == 'true' && vars.ACCESS_ROSTER_ISSUER != ''
+    uses: ./.github/workflows/auto-release.yaml
+    with:
+      token-source: access-roster
+      access-roster-issuer: ${{ vars.ACCESS_ROSTER_ISSUER }}
+      github-app: truvity-ci-automation
+      tag-prefix: v
