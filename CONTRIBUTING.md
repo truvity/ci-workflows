@@ -19,6 +19,7 @@ cannot be edited after the push.
 
 - `lint` runs actionlint over every workflow
 - `pins` and `runners` hold this repository to its own rules: library pins name release tags, public repositories use hosted runners
+- `release-bot-cases` runs the `release-bot` step of `check.yaml`'s `pins` job as written (the shared `auto-release.yaml` only by `@<sha> # vX.Y.Z`, never by a branch, a tag, a short sha or a local `./` path; the allowlist; each rule removed in turn)
 - `pkl-fleet-cases` checks that `pkl-fleet`'s setup-devbox is handed only the job's own token
 - `leak-canary`
 
