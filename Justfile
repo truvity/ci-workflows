@@ -130,6 +130,10 @@ tenant-validate-cases:
 templates-cases:
     @./hack/templates-cases.sh
 
+# The release-bot step of check.yaml: the shared auto-release by commit and version, never by a branch, a tag or a local path
+release-bot-cases:
+    @./hack/release-bot-cases.sh
+
 # Run all checks (the merge gate)
-check: lint pins runners leak-canary pkl-fleet-cases runner-sizes-check runner-sizes-cases company-cases tenant-validate-cases templates-cases
+check: lint pins runners leak-canary release-bot-cases pkl-fleet-cases runner-sizes-check runner-sizes-cases company-cases tenant-validate-cases templates-cases
     @echo "✓ All checks passed"

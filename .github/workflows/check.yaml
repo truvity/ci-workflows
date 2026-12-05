@@ -706,6 +706,76 @@ jobs:
 
       - uses: truvity/ci-actions/tagged-pins@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
 
+      # The release bot's grant names the shared workflow as
+      # `.../auto-release.yaml@*`, and the issuer's `*` does not cross a `/`.
+      # The token's `job_workflow_ref` ends in the ref as GitHub expands it:
+      # a branch or a tag becomes `refs/heads/...` or `refs/tags/...`, and a
+      # local call (`uses: ./.github/workflows/auto-release.yaml`) reports the
+      # caller's own ref; every one has a slash, and only a commit sha has
+      # none. Such a caller is refused at the exchange, after the run has
+      # started and with a message that does not say why (ci-workflows#314).
+      # So the caller workflows of the checkout are read here, before that:
+      #   sha     the shared workflow is `@<40 hex>`, nothing else;
+      #   version the sha carries a `# vX.Y.Z` comment, which is what renovate
+      #           bumps and what tagged-pins above holds to a real release;
+      #   local   no caller reaches an `auto-release*` workflow by `./`,
+      #           except a repository named in `allow`.
+      # Comment lines are not read. Plain shell, no tool beyond bash, so it
+      # runs on the smallest runner. hack/release-bot-cases.sh runs this
+      # block as written and removes each rule in turn.
+      - name: The release bot is called by commit
+        id: release-bot
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # >>> release-bot (hack/release-bot-cases.sh runs this block)
+          shared='truvity/ci-workflows/.github/workflows/auto-release.yaml'
+          # `<owner/repo>:<caller file>` pairs that call an `auto-release*`
+          # workflow by `./` on purpose. Today there is none: ci-actions does
+          # not call the shared workflow at all (its own is inlined, so the two
+          # libraries do not pin each other), and ci-workflows' own caller moved
+          # to a commit pin when a local call was refused (2026-12-03), so it
+          # is not listed. The entry below is the one deliberate exception
+          # the rule keeps room for.
+          allow=' truvity/ci-actions:.github/workflows/auto-release.yaml '
+          use_re='^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*([^[:space:]#]+)[[:space:]]*(#.*)?$'
+          sha_re='^[0-9a-f]{40}$'
+          ver_re='^#[[:space:]]*v[0-9]+\.[0-9]+\.[0-9]+([[:space:]]|$)'
+          fail=0
+          refuse() { echo "::error file=$1,line=$2::release-bot: $3"; fail=1; }
+          shopt -s nullglob
+          files=(.github/workflows/*.yaml .github/workflows/*.yml)
+          for f in "${files[@]}"; do
+            # `name` is what the messages carry: the loop reads $f, and a
+            # linter (SC2094) refuses a read and a use of one variable.
+            name=$f
+            n=0
+            while IFS= read -r line || [ -n "$line" ]; do
+              n=$((n + 1))
+              [[ $line =~ $use_re ]] || continue
+              value=${BASH_REMATCH[2]//[\"\']/}
+              comment=${BASH_REMATCH[3]}
+              target=${value%%@*}
+              ref=''; [ "$target" = "$value" ] || ref=${value#*@}
+              if [ "$target" = "$shared" ]; then
+                [[ $ref =~ $sha_re ]] || refuse "$name" "$n" "unpinned: '$value' is not pinned to a 40-hex commit (a branch, a tag or a short sha does not match the issuer's grant); pin the commit of a release: ${shared}@<sha> # vX.Y.Z" # rule:sha
+                [[ ! $ref =~ $sha_re ]] || [[ $comment =~ $ver_re ]] || refuse "$name" "$n" "no-version: the pin '${ref:0:12}' has no '# vX.Y.Z' comment beside it" # rule:version
+              fi
+              case $value in
+                ./.github/workflows/auto-release*)
+                  [[ $allow == *" ${REPOSITORY,,}:$name "* ]] || refuse "$name" "$n" "local-call: '$value' is a path inside this repository, which the issuer's grant does not match (its \`*\` does not cross a \`/\`); call ${shared}@<sha> # vX.Y.Z" # rule:local
+                  ;;
+              esac
+            done < "$f"
+          done
+          if [ "$fail" != 0 ]; then
+            echo "::error::release-bot: a caller workflow reaches the shared auto-release in a way the release bot's grant refuses; see the lines above"
+            exit 1
+          fi
+          echo "release-bot: ${#files[@]} caller workflow file(s) read, none reaches auto-release by a branch, a tag, a short sha or a local path"
+          # <<< release-bot
+
   # Opt-in, and report-only unless the caller asks for strict: the
   # component contract's checkable rules, one line each, in the job log
   # and the job summary. Always on a hosted runner, whatever the caller's

@@ -73,6 +73,14 @@ jobs:
       - name: template cases
         run: ./hack/templates-cases.sh
 
+      # check.yaml's release-bot step: a caller reaches the shared
+      # auto-release.yaml only by `@<sha> # vX.Y.Z`, never by a branch, a
+      # tag, a short sha or a local path (the issuer's glob does not cross a
+      # `/`). Each refusal has a paired accepting case, and each rule is
+      # removed in turn and must turn a case red.
+      - name: release-bot cases
+        run: ./hack/release-bot-cases.sh
+
       # pkl-fleet's wiring: setup-devbox is handed only the job's own token.
       - name: pkl-fleet cases
         run: ./hack/pkl-fleet-cases.sh
