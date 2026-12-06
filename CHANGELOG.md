@@ -5,7 +5,7 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
-## Unreleased
+## v7.5.0
 
 - **`integration.yaml` keeps the Playwright evidence of a failed lane as a run artifact.** A new step, "Keep the failure artifact", runs `if: failure()` after the pod-log dump and uploads `test-results/` and `playwright-report/` (traces, screenshots, videos, the report) with `actions/upload-artifact`, named `integration-<lane>-failure-a<attempt>`, for 3 days. Two new inputs: `failure-artifact-paths` (globs, one per line; the default is the two Playwright directories; empty keeps nothing; a path that does not exist is ignored) and `failure-artifact-retention-days` (1 to 7, default 3; a larger number is held at 7). The step uploads only from a private or internal repository: the artifacts of a run in a public repository are readable by anyone, and a Playwright trace records request headers, so a test user's bearer token can be in it (that is the reason for the short retention, and for naming paths instead of uploading the workspace). Only the listed paths go up, never the environment, and hidden files stay out. A failed upload does not fail the job (`continue-on-error`). Requested by trust-form/wallet's intermittent `integration-wallet` timeouts. **Upgrade:** none; a caller that runs Playwright from a subdirectory sets `failure-artifact-paths` (for example `e2e/test-results/`), and one that wants no upload passes an empty string.
 
