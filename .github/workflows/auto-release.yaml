@@ -307,7 +307,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Check the token inputs
-        uses: truvity/ci-actions/token-inputs@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+        uses: truvity/ci-actions/token-inputs@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         with:
           source: ${{ inputs.token-source }}
           access-roster-issuer: ${{ inputs.access-roster-issuer }}
@@ -352,7 +352,7 @@ jobs:
       - name: Release security and fix pushes
         id: gate
         if: github.event_name == 'push'
-        uses: truvity/ci-actions/auto-release@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+        uses: truvity/ci-actions/auto-release@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         with:
           step: gate
           token: ${{ steps.token.outputs.token }}
@@ -369,14 +369,14 @@ jobs:
 
       # Only when the caller declares a version-bump-command: the bump runs in
       # the caller's devbox. No input, no extra setup.
-      - uses: truvity/ci-actions/setup-devbox@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+      - uses: truvity/ci-actions/setup-devbox@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         if: steps.gate.outputs.skip != 'true' && inputs.version-bump-command != ''
         with:
           github-token: ${{ github.token }}
 
       - name: Cut the next patch tag if master moved
         if: steps.gate.outputs.skip != 'true'
-        uses: truvity/ci-actions/auto-release@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+        uses: truvity/ci-actions/auto-release@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         with:
           step: tag
           token: ${{ steps.token.outputs.token }}
@@ -422,7 +422,7 @@ jobs:
       # what the tag step waits on. The
       # installation reaches the organisation; this token reaches one
       # repository.
-      - uses: truvity/ci-actions/token-exchange@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+      - uses: truvity/ci-actions/token-exchange@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         id: token
         with:
           issuer: ${{ inputs.access-roster-issuer }}
@@ -433,7 +433,7 @@ jobs:
       - name: Release security and fix pushes
         id: gate
         if: github.event_name == 'push'
-        uses: truvity/ci-actions/auto-release@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+        uses: truvity/ci-actions/auto-release@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         with:
           step: gate
           token: ${{ steps.token.outputs.github-token }}
@@ -449,14 +449,14 @@ jobs:
 
       # Only when the caller declares a version-bump-command: the bump runs in
       # the caller's devbox. No input, no extra setup.
-      - uses: truvity/ci-actions/setup-devbox@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+      - uses: truvity/ci-actions/setup-devbox@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         if: steps.gate.outputs.skip != 'true' && inputs.version-bump-command != ''
         with:
           github-token: ${{ github.token }}
 
       - name: Cut the next patch tag if master moved
         if: steps.gate.outputs.skip != 'true'
-        uses: truvity/ci-actions/auto-release@664ad9086acf39ca1b253fc7bbb25b339b080e13 # v4.3.0
+        uses: truvity/ci-actions/auto-release@e55ff475e8956bc34d1846069096b0b896965495 # v4.3.1
         with:
           step: tag
           token: ${{ steps.token.outputs.github-token }}
