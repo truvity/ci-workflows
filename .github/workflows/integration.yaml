@@ -219,6 +219,25 @@ on:
         required: false
         type: boolean
         default: false
+      failure-artifact-paths:
+        description: >-
+          Files to keep as a run artifact when a lane fails, one glob per line,
+          relative to the workspace. The default is where Playwright writes its
+          traces, screenshots, videos and report. Paths that do not exist are
+          ignored; empty keeps nothing. Never uploaded from a public repository
+          (a run's artifacts there are readable by anyone). A trace records
+          request headers, so a bearer token of a test user can sit in it: keep
+          to short-lived test credentials, and read the retention below.
+        required: false
+        type: string
+        default: |-
+          test-results/
+          playwright-report/
+      failure-artifact-retention-days:
+        description: Days the failure artifact is kept, 1 to 7 (a larger number is held at 7).
+        required: false
+        type: number
+        default: 3
       go-private:
         required: false
         type: string
@@ -916,6 +935,25 @@ jobs:
           [ "$found" = 1 ] || echo "::warning::no pods matched $GEMAAL_RELEASE -- nothing captured"
           DUMP
           devbox run -- bash "$RUNNER_TEMP/dump-pod-logs.sh"
+
+      # The evidence of a failed suite (Playwright traces, screenshots, the
+      # report), kept for a few days where the caller's own people can read
+      # the run. Only from a private or internal repository: in a public one
+      # the artifacts of a run are world-readable, and a trace carries request
+      # headers. Only the listed paths are uploaded, never the environment,
+      # and hidden files stay out (upload-artifact's default).
+      - name: Keep the failure artifact (${{ matrix.name }})
+        if: >-
+          ${{ failure() && inputs.failure-artifact-paths != ''
+              && (github.event.repository.visibility == 'private' || github.event.repository.visibility == 'internal') }}
+        continue-on-error: true
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: integration-${{ matrix.name }}-failure-a${{ github.run_attempt }}
+          path: ${{ inputs.failure-artifact-paths }}
+          retention-days: ${{ inputs.failure-artifact-retention-days > 7 && 7 || (inputs.failure-artifact-retention-days < 1 && 1 || inputs.failure-artifact-retention-days) }}
+          if-no-files-found: ignore
+          include-hidden-files: false
 
       - name: Uninstall (${{ matrix.name }})
         if: always() && matrix.uninstall != ''
