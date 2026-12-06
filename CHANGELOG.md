@@ -5,7 +5,7 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
-## Unreleased
+## v7.4.1
 
 - **A declared release heading that skips a version fails the tag step before any tag is cut** (ci-actions v4.3.1, in `auto-release`, so every caller of the shared `auto-release.yaml`). The `tag` step took any CHANGELOG heading newer than the newest tag as it stood: `## v1.4.0` over the tag `v1.2.0` would have tagged a release that skipped `v1.3.0`, immutably for a Go module. It now accepts exactly the next release (the next patch, the next minor `X.Y+1.0`, the next major `X+1.0.0`) and otherwise fails with an error that names the heading, the newest tag and the three valid versions, before it opens a pull request or cuts a tag. A first heading below the newest tag fails the same way, except a lower patch of the newest tag's own minor (a patch tag needs no heading of its own). `## Unreleased` on top, a pre-release heading and `changelog-heading: never` are unchanged. **Upgrade:** none: on 2026-12-06 the first CHANGELOG heading of each of the 37 repositories on the release-bot list was the newest tag, the next release or a lower patch of the newest tag. A caller whose first heading is neither sees a red `tag` step until it fixes the heading.
 - **ci-actions v4.3.1 everywhere** (was v4.3.0), `tagged-pins` included.
