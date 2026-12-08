@@ -76,7 +76,7 @@ permissions:
 
 jobs:
   recipes:
-    uses: truvity/ci-workflows/.github/workflows/check.yaml@ca380502b911e44d9ce430aeabd08e4c362c2d76 # v6.5.0
+    uses: truvity/ci-workflows/.github/workflows/check.yaml@97b37fb8677c2c7c12303dc5edd9597290e45556 # v7.5.0
     with:
       recipes: '["build","test","lint"]'
 
@@ -130,8 +130,8 @@ The workflows that check out the caller's repository (`check` recipe jobs,
 LFS objects: the input `lfs` (boolean) defaults to `true`. Without it a
 repository that tracks images or other binaries in LFS builds from pointer
 files. Set `lfs: false` for a repository whose LFS objects are not needed by
-the job. The runner needs `git-lfs`: the self-hosted runner image has it since ci-plane
-v6.7.0, and GitHub-hosted runners ship it. Checkouts that read only metadata
+the job. The runner needs `git-lfs`: [grun](https://github.com/truvity/grun)'s
+runner image installs it, and GitHub-hosted runners ship it. Checkouts that read only metadata
 (`pins`, `policy-conformance`, the `auto-release` tag jobs), sparse
 checkouts of an enrolment list, and checkouts of a different repository
 (the fleet workflows) set `lfs: false` and have no input.
@@ -201,18 +201,21 @@ a copy.
 
 ## Consumers
 
-As of 2026-11-11, by reading the workflow files on the default branch of
+As of 2026-12-08, by reading the workflow files on the default branch of
 each organisation's repositories that are not archived:
 
 | consumer | through |
 | -- | -- |
-| truvity public repositories: amazon-eks-pod-identity-webhook, argocd-ecr-updater, artifacts, asg, aws-structure, cd, cnpg, edge, gemaal, github-structure, k8s, nats, observability, ocictl, policy, pulumi-pipeline, secrets, tailscale, url-shortener | `check`, `release-public`, `auto-release` (k8s also `sign-images`) |
+| truvity public repositories: amazon-eks-pod-identity-webhook, argocd-ecr-updater, artifacts, asg, aws-structure, cd, cnpg, edge, gemaal, github-structure, k8s, nats, observability, ocictl, pdf, policy, pulumi-pipeline, secrets, tailscale, url-shortener | `check`, `release-public`, `auto-release` (k8s also `sign-images`) |
 | truvity/sluis | `check`, `integration` (kind tier), `release-public` |
 | truvity/pkl-contracts | `check`, `auto-release`, `release-pkl` |
-| truvity/ci-support, truvity/grun, truvity/workstation | `check` |
-| six private truvity repositories | `check`; between them also `integration` (shared tier), `release-private` and `auto-release` |
-| 22 private trust-form repositories | `check` |
-| `ci-caller` in each organisation | `renovate-fleet`, `parity-fleet`; truvity's also `pkl-fleet` |
+| truvity/grun | `check`, `auto-release` |
+| truvity/ci-support, truvity/workstation | `check` |
+| 13 private truvity repositories | `check`, `integration` (shared tier), `release-private` and `auto-release`, in different mixes |
+| 23 private trust-form repositories | `check`; one also `integration` (shared tier) |
+| eight private repositories of two other organisations | `check`, `release-private` and `auto-release`, in different mixes |
+| five public repositories of one more account | `release-public` |
+| the `ci-caller` repository of each organisation that runs the fleets | `renovate-fleet`; all but one also `parity-fleet`; truvity's also `pkl-fleet` |
 | every repository that extends `github>truvity/ci-workflows` in `renovate.json` | the preset, `default.json` |
 
 ## Neighbours
@@ -223,7 +226,7 @@ each organisation's repositories that are not archived:
   composite steps these workflows call; cache wiring is ci-actions'
   `setup-cache`, called from `setup-devbox`;
   [ci-support](https://github.com/truvity/ci-support) holds the caches and
-  docker builders the runners use;
+  the docker and nix builders the runners use;
   [grun](https://github.com/truvity/grun) holds the runner image and runs
   runners on serverless containers. [ci-plane](https://github.com/truvity/ci-plane)
   (retired 2026-10-29) and [ci-cache](https://github.com/truvity/ci-cache)
@@ -351,6 +354,8 @@ The recipes are:
   `just runner-sizes` renders them.
 - `just runner-sizes-cases` — each guard of the caller's `runner-sizes`
   input, broken on a copy and expected to refuse.
+- `just release-bot-cases` — each rule of the `pins` job's `release-bot`
+  step, run against fixture callers and removed in turn.
 - `just pkl-fleet-cases` — `pkl-fleet`'s setup-devbox gets only the job's own
   token.
 - `just company-cases` — each refusal of the company inputs of `check.yaml`,
@@ -368,12 +373,15 @@ ci-actions and reach here as a pin bump.
 
 ## Releasing
 
-A release is an annotated `vX.Y.Z` tag on `master`, pushed by a
-maintainer, with its heading added to [CHANGELOG.md](CHANGELOG.md) in
-the change being tagged. A change that makes an existing caller's `with:`
-block stop working is a major. This repository has no auto-release
-caller and no release workflow of its own, so a tag creates no GitHub
-release; consumers pin the tag's commit, and renovate moves those pins.
+A release is an annotated `vX.Y.Z` tag on `master`, cut by the release
+bot: [`auto-release-self.yaml`](.github/workflows/auto-release-self.yaml)
+calls this repository's own `auto-release.yaml`. A change describes itself
+under `## Unreleased` in [CHANGELOG.md](CHANGELOG.md), and the next patch
+takes that heading. A minor or a major is a merged `chore: release vX.Y.Z`
+pull request whose heading names the version. A change that makes an
+existing caller's `with:` block stop working is a major. No release
+workflow runs on the tag, so a tag creates no GitHub release; consumers pin
+the tag's commit, and renovate moves those pins.
 
 ## Licence
 
