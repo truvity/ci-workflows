@@ -5,7 +5,7 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
-## Unreleased
+## v7.6.0
 
 - **`auto-release` takes `auto-release`: an unarmed repository fails instead of skipping green.** The caller passes `auto-release: ${{ vars.AUTO_RELEASE }}` and drops its own `if:`. `preflight` then decides: `true` checks the token inputs and tags; `false` opts out with a notice and a green run, no tag; anything else, the empty value of an unset variable included, fails the run with one `::error::` per missing piece (the variable, `access-roster-issuer`, `github-app`, or `app-id` and the key) and a link to docs/estate-lifecycle.md step 5. Before this, a caller that guarded the job with `if:` on its variables skipped whenever one was missing, and a skipped job is green, so a repository whose arming never arrived looked healthy and never released. The default, `caller-guarded`, keeps the old contract exactly: a caller that does not pass the input sees no change. **Upgrade:** none required. To adopt, in one change, remove the calling job's `if:` and pass `auto-release: ${{ vars.AUTO_RELEASE }}`. A repository that has the caller but should not release yet sets `AUTO_RELEASE` to `false` first, or it goes red.
 - **ci-actions v4.4.0 everywhere** (was v4.3.1), `tagged-pins` included. v4.4.0 only adds the `publish-npm` composite action, which no workflow here calls; no existing action changes, so a caller sees no change. **Upgrade:** none.
