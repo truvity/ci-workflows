@@ -5,6 +5,11 @@ tag (`git rev-parse vX.Y.Z^{commit}`), with the version in a trailing
 comment. Entries from v3.0.0 to v3.13.1 are reconstructed from `git log`:
 those tags have no GitHub release; v3.14.0 on do.
 
+## v7.7.0
+
+- **`check.yaml` and `integration.yaml` take `maven-registry` and `gradle-build-cache`.** Both pass straight to `setup-devbox`'s inputs of the same names, which until now a caller of these workflows could not set: only a runner exporting `CI_RUNNER_MAVEN_REGISTRY` or `CI_RUNNER_GRADLE_BUILD_CACHE` named the caches. Empty (the default) passes nothing on, as before. **Upgrade:** none.
+- **`integration.yaml` takes `cache-paths` and `cache-key-files`**, as `check.yaml` has since v5.4.0: each lane restores the caches before its build and saves them at the end of the job (also when it failed) when the exact key was missing, for example `~/.gradle/caches` or `~/.npm`. Empty (the default), the two new steps are skipped. **Upgrade:** none.
+
 ## v7.6.0
 
 - **`auto-release` takes `auto-release`: an unarmed repository fails instead of skipping green.** The caller passes `auto-release: ${{ vars.AUTO_RELEASE }}` and drops its own `if:`. `preflight` then decides: `true` checks the token inputs and tags; `false` opts out with a notice and a green run, no tag; anything else, the empty value of an unset variable included, fails the run with one `::error::` per missing piece (the variable, `access-roster-issuer`, `github-app`, or `app-id` and the key) and a link to docs/estate-lifecycle.md step 5. Before this, a caller that guarded the job with `if:` on its variables skipped whenever one was missing, and a skipped job is green, so a repository whose arming never arrived looked healthy and never released. The default, `caller-guarded`, keeps the old contract exactly: a caller that does not pass the input sees no change. **Upgrade:** none required. To adopt, in one change, remove the calling job's `if:` and pass `auto-release: ${{ vars.AUTO_RELEASE }}`. A repository that has the caller but should not release yet sets `AUTO_RELEASE` to `false` first, or it goes red.

@@ -345,6 +345,26 @@ on:
         required: false
         type: string
         default: ''
+      maven-registry:
+        description: >-
+          Base URL of a Maven pull-through cache for Gradle builds, passed
+          to setup-devbox's `maven-registry` (which describes the paths it
+          expects). Empty, the default, names none. A runner that exports
+          `CI_RUNNER_MAVEN_REGISTRY` overrides it. A cache that does not
+          answer is a warning and the build uses the public repositories.
+        required: false
+        type: string
+        default: ''
+      gradle-build-cache:
+        description: >-
+          URL of a Gradle remote build cache, passed to setup-devbox's
+          `gradle-build-cache`. Empty, the default, names none. A runner
+          that exports `CI_RUNNER_GRADLE_BUILD_CACHE` overrides it. The
+          build still turns the cache on itself
+          (`org.gradle.caching=true`).
+        required: false
+        type: string
+        default: ''
       remote-builder-recipes:
         description: >-
           JSON array of recipes that build container images through the CI
@@ -1139,6 +1159,8 @@ jobs:
           module-app: ${{ inputs.module-app }}
           module-app-repositories: ${{ inputs.module-app-repositories }}
           access-roster-issuer: ${{ inputs.access-roster-issuer }}
+          maven-registry: ${{ inputs.maven-registry }}
+          gradle-build-cache: ${{ inputs.gradle-build-cache }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       # Registry override only when the cache answers a 2s ping —

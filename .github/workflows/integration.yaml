@@ -343,6 +343,42 @@ on:
         required: false
         type: boolean
         default: true
+      maven-registry:
+        description: >-
+          Base URL of a Maven pull-through cache for Gradle builds, as in
+          check.yaml's `maven-registry`. Empty, the default, names none.
+        required: false
+        type: string
+        default: ''
+      gradle-build-cache:
+        description: >-
+          URL of a Gradle remote build cache, as in check.yaml's
+          `gradle-build-cache`. Empty, the default, names none.
+        required: false
+        type: string
+        default: ''
+      cache-paths:
+        description: >-
+          Files or directories to keep between runs, one per line (`~` is
+          the home directory, no globs), as in check.yaml's `cache-paths`:
+          `~/.gradle/caches`, `~/.npm`. Each lane has its own cache,
+          restored before the build and saved at the end of the job (also
+          when it failed) when the exact key was missing. It rides
+          `go-cache-bucket` and `go-cache-region`; with no bucket, and on
+          the kind tier, GitHub's cache is used. Empty (the default) caches
+          nothing.
+        required: false
+        type: string
+        default: ''
+      cache-key-files:
+        description: >-
+          Files whose content names the `cache-paths` cache, one glob per
+          line, as in check.yaml's `cache-key-files`. Empty, or globs that
+          match nothing, use the usual lockfiles. Ignored without
+          `cache-paths`.
+        required: false
+        type: string
+        default: ''
       strip-local-tools:
         required: false
         type: string
@@ -515,6 +551,8 @@ jobs:
           go-cache-region: ${{ inputs.go-cache-region }}
           goproxy: ${{ inputs.goproxy || vars.CI_GOPROXY }}
           aws-config-file: ${{ inputs.aws-config-file }}
+          maven-registry: ${{ inputs.maven-registry }}
+          gradle-build-cache: ${{ inputs.gradle-build-cache }}
 
       # kind tier only. Launched in the BACKGROUND, right before Build:
       # the box takes minutes to come up (kind create, Gateway API CRDs,
@@ -550,6 +588,21 @@ jobs:
           key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
           restore-keys: |
             yarn-${{ runner.os }}-
+          bucket: ${{ needs.tier.outputs.tier == 'kind' && '' || inputs.go-cache-bucket }}
+          region: ${{ inputs.go-cache-region }}
+          endpoint: ${{ vars.CI_GOCACHE_S3_ENDPOINT }}
+          path-style: ${{ vars.CI_GOCACHE_S3_PATH_STYLE }}
+
+      # The caller's own caches (`cache-paths`), as in check.yaml, keyed per
+      # lane under a prefix of their own. Nothing runs without `cache-paths`.
+      - uses: truvity/ci-actions/s3-cache/restore@19adc99329561cf828022ab0a0e90136590b2dfe # v4.4.0
+        id: caller-cache
+        if: inputs.cache-paths != ''
+        with:
+          path: ${{ inputs.cache-paths }}
+          key: caller-lane-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-${{ inputs.cache-key-files != '' && hashFiles(inputs.cache-key-files) || hashFiles('**/gradle.lockfile', '**/yarn.lock', '**/package-lock.json', '**/pnpm-lock.yaml', '**/go.sum', 'devbox.lock') }}
+          restore-keys: |
+            caller-lane-${{ runner.os }}-${{ runner.arch }}-${{ matrix.name }}-
           bucket: ${{ needs.tier.outputs.tier == 'kind' && '' || inputs.go-cache-bucket }}
           region: ${{ inputs.go-cache-region }}
           endpoint: ${{ vars.CI_GOCACHE_S3_ENDPOINT }}
@@ -967,6 +1020,20 @@ jobs:
         with:
           path: .yarn/cache
           key: ${{ steps.yarn-cache.outputs.cache-primary-key }}
+          bucket: ${{ needs.tier.outputs.tier == 'kind' && '' || inputs.go-cache-bucket }}
+          region: ${{ inputs.go-cache-region }}
+          endpoint: ${{ vars.CI_GOCACHE_S3_ENDPOINT }}
+          path-style: ${{ vars.CI_GOCACHE_S3_PATH_STYLE }}
+
+      # Saved also when a phase failed, only when the exact key was missing.
+      # A job that stopped before the restore has no key and saves nothing.
+      - uses: truvity/ci-actions/s3-cache/save@19adc99329561cf828022ab0a0e90136590b2dfe # v4.4.0
+        if: >-
+          ${{ always() && inputs.cache-paths != '' && steps.caller-cache.outputs.cache-primary-key != ''
+              && steps.caller-cache.outputs.cache-hit != 'true' }}
+        with:
+          path: ${{ inputs.cache-paths }}
+          key: ${{ steps.caller-cache.outputs.cache-primary-key }}
           bucket: ${{ needs.tier.outputs.tier == 'kind' && '' || inputs.go-cache-bucket }}
           region: ${{ inputs.go-cache-region }}
           endpoint: ${{ vars.CI_GOCACHE_S3_ENDPOINT }}
