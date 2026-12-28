@@ -117,6 +117,18 @@ caches, and a job on a runner that must not read them passes none:
         api/**/*.gradle*
 ```
 
+`integration.yaml` takes the same two inputs: each lane restores before its
+build and saves at the end of the job, and the kind tier uses GitHub's cache.
+An npm project keeps its download cache the same way (`cache-paths: ~/.npm`).
+
+**Gradle, Node and other runtimes.** `check.yaml` and `integration.yaml` pass
+`maven-registry` and `gradle-build-cache` on to `setup-devbox`, which probes
+each address and writes the Gradle init script (ci-actions' README, "Gradle
+caches"). A build that needs a UTF-8 locale sets it itself: in `check.yaml`
+with `env-json: '{"LANG":"C.UTF-8","LC_ALL":"C.UTF-8"}'`, in an integration
+lane in the command (`env LANG=C.UTF-8 LC_ALL=C.UTF-8 devbox run -- …`). A
+memory-hungry recipe or lane names its size in `runner-sizes`.
+
 `goproxy` falls back to the caller's `vars.CI_GOPROXY` when the input is
 empty (a reusable workflow reads the calling repository's configuration
 variables), so callers need not pass it. Do not pin `GOPROXY` in a
